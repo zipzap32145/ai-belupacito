@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 
 from dotenv import load_dotenv
+load_dotenv()
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
@@ -11,7 +12,7 @@ AI_API_KEY = os.getenv("AI_API_KEY", "").strip()
 AI_API_URL = os.getenv("AI_API_URL", "https://generativelanguage.googleapis.com/v1beta/openai/").strip()
 AI_MODEL = os.getenv("AI_MODEL", "gemini-3.6-flash").strip()
 SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
-
+print("DEBUG: SECRET_KEY present:", bool(SECRET_KEY))
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY must be configured in environment variables.")
 
