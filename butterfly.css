@@ -1,0 +1,190 @@
+.butterfly-stage {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.welcome-screen > .butterfly-stage { animation: none !important; }
+
+.butterfly-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.login-butterfly {
+  --butterfly-yaw: 0deg;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(88px, 18vw, 18vh);
+  aspect-ratio: 100 / 82;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0) rotate(var(--butterfly-yaw));
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 5px rgba(255, 250, 225, 0.92)) drop-shadow(0 0 17px rgba(255, 151, 53, 0.68));
+  transition: opacity 500ms ease;
+}
+
+.login-butterfly.is-visible { opacity: 1; }
+.login-butterfly.is-landed { filter: drop-shadow(0 0 7px rgba(255, 255, 239, 0.98)) drop-shadow(0 0 22px rgba(255, 143, 43, 0.82)); }
+.login-butterfly__art { width: 100%; height: 100%; overflow: visible; transform-style: preserve-3d; }
+.login-butterfly__wing {
+  transform-box: view-box;
+  transform-origin: 49% 46%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+}
+.login-butterfly__upper-wing,
+.login-butterfly__lower-wing {
+  fill: url("#butterfly-upper");
+  stroke: rgba(193, 94, 34, 0.72);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.login-butterfly__lower-wing { fill: url("#butterfly-lower"); }
+.login-butterfly__tail {
+  transform-box: fill-box;
+  transform-origin: 50% 4%;
+}
+.login-butterfly__tail--left { animation: butterfly-tail-sway 520ms ease-in-out -90ms infinite alternate; }
+.login-butterfly__tail--right { animation: butterfly-tail-sway 520ms ease-in-out 80ms infinite alternate-reverse; }
+.login-butterfly__tail-shape {
+  fill: url("#butterfly-lower");
+  stroke: rgba(193, 94, 34, 0.72);
+  stroke-width: 0.72;
+  stroke-linejoin: round;
+}
+.login-butterfly__tail-vein {
+  fill: none;
+  stroke: rgba(255, 255, 242, 0.92);
+  stroke-width: 0.5;
+  stroke-linecap: round;
+}
+.login-butterfly__vein {
+  fill: none;
+  stroke: rgba(164, 91, 48, 0.62);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+}
+.login-butterfly__eyespot { fill: url("#butterfly-eyespot"); stroke: rgba(255, 252, 229, 0.95); stroke-width: 0.7; }
+.login-butterfly__antennae {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.98)) drop-shadow(0 0 3px rgba(142, 224, 255, 0.9));
+}
+.login-butterfly__antennae-stem {
+  fill: none;
+  stroke: url("#butterfly-antennae");
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.login-butterfly__antennae-club {
+  fill: url("#butterfly-antennae");
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 0.45;
+}
+.login-butterfly__antennae-glint { fill: #fff; }
+.login-butterfly__antennae-gradient stop {
+  animation: butterfly-antennae-colorflow 7s ease-in-out infinite;
+}
+.login-butterfly__antennae-gradient stop:nth-child(2) { animation-delay: -1.8s; }
+.login-butterfly__antennae-gradient stop:nth-child(3) { animation-delay: -3.6s; }
+.login-butterfly__antennae-gradient stop:nth-child(4) { animation-delay: -5.2s; }
+.login-butterfly__thorax,
+.login-butterfly__abdomen { fill: url("#butterfly-body"); stroke: rgba(123, 58, 23, 0.86); stroke-width: 0.7; }
+.login-butterfly__wing--left { animation: butterfly-wing-left 320ms ease-in-out infinite; }
+.login-butterfly__wing--right {
+  transform: scaleX(-1);
+  animation: butterfly-wing-right 320ms ease-in-out infinite;
+}
+.login-butterfly.is-motion-paused .login-butterfly__wing,
+.login-butterfly.is-motion-paused .login-butterfly__tail,
+.login-butterfly.is-motion-paused .login-butterfly__antennae-gradient stop {
+  animation-play-state: paused !important;
+}
+
+.butterfly-controls {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 36px);
+  pointer-events: auto;
+}
+.butterfly-follow,
+.butterfly-motion {
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 999px;
+  background: rgba(18, 54, 39, 0.62);
+  color: #fffdf2;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 18px rgba(5, 27, 17, 0.2);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+.butterfly-follow:hover,
+.butterfly-motion:hover { background: rgba(27, 75, 53, 0.82); }
+.butterfly-follow:focus-visible,
+.butterfly-motion:focus-visible { outline: 2px solid #fff3c7; outline-offset: 3px; }
+.butterfly-follow[aria-pressed="true"],
+.butterfly-motion[aria-pressed="true"] { background: rgba(255, 244, 208, 0.92); color: #264c39; }
+.butterfly-follow:disabled { cursor: not-allowed; opacity: 0.7; }
+.butterfly-motion:disabled { cursor: progress; opacity: 0.7; }
+
+@keyframes butterfly-wing-left {
+  0%, 100% { transform: rotateY(8deg) rotateZ(-3deg); }
+  48% { transform: rotateY(72deg) rotateZ(5deg); }
+}
+@keyframes butterfly-wing-right {
+  0%, 100% { transform: scaleX(-1) rotateY(-8deg) rotateZ(3deg); }
+  48% { transform: scaleX(-1) rotateY(-72deg) rotateZ(-5deg); }
+}
+@keyframes butterfly-tail-sway {
+  from { rotate: -3deg; }
+  to { rotate: 4deg; }
+}
+@keyframes butterfly-antennae-colorflow {
+  0%, 100% { stop-color: #fff7db; }
+  33% { stop-color: #8cecff; }
+  66% { stop-color: #d5b6ff; }
+  82% { stop-color: #ffbd78; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-butterfly__wing,
+  .login-butterfly__tail,
+  .login-butterfly__antennae-gradient stop { animation: none !important; }
+  .butterfly-follow,
+  .butterfly-motion { backdrop-filter: none; }
+  .auth-page.butterfly-motion-enabled .login-butterfly__wing--left,
+  .welcome-screen.butterfly-motion-enabled .login-butterfly__wing--left {
+    animation: butterfly-wing-left 320ms ease-in-out infinite !important;
+  }
+  .auth-page.butterfly-motion-enabled .login-butterfly__wing--right,
+  .welcome-screen.butterfly-motion-enabled .login-butterfly__wing--right {
+    animation: butterfly-wing-right 320ms ease-in-out infinite !important;
+  }
+  .auth-page.butterfly-motion-enabled .login-butterfly__tail--left,
+  .welcome-screen.butterfly-motion-enabled .login-butterfly__tail--left {
+    animation: butterfly-tail-sway 520ms ease-in-out -90ms infinite alternate !important;
+  }
+  .auth-page.butterfly-motion-enabled .login-butterfly__tail--right,
+  .welcome-screen.butterfly-motion-enabled .login-butterfly__tail--right {
+    animation: butterfly-tail-sway 520ms ease-in-out 80ms infinite alternate-reverse !important;
+  }
+  .auth-page.butterfly-motion-enabled .login-butterfly__antennae-gradient stop,
+  .welcome-screen.butterfly-motion-enabled .login-butterfly__antennae-gradient stop {
+    animation: butterfly-antennae-colorflow 7s ease-in-out infinite !important;
+  }
+}

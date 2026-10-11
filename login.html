@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in | Belupacito</title>
+    <link rel="preload" as="image" href="background.png" fetchpriority="high">
+    <link rel="stylesheet" href="style.css?v=flowing-title-sparkles-3">
+    <link rel="stylesheet" href="auth.css?v=brand-line-static-1">
+    <link rel="stylesheet" href="butterfly.css?v=9">
+  </head>
+
+  <body>
+    <main class="auth-page">
+      <section class="auth-card">
+        <div class="auth-brand">
+          <strong>Belupacito</strong>
+          <small>Your AI pet care companion</small>
+        </div>
+
+        <h1>Welcome!</h1>
+
+        <p class="auth-lead">Pick up where you left off with your pet's care.</p>
+
+        <form id="loginForm" class="auth-form">
+          <label for="email">
+            <svg class="field-icon field-icon--email" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+              <path class="field-icon__outline" d="M4.5 10a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>
+              <path class="field-icon__outline" d="m5.5 10 7.5 6 7.5-6"/>
+              <path class="field-icon__stem" d="M20 9c1.1-1.8 2.4-2.8 4.2-3.3"/>
+              <g class="field-icon__leaf field-icon__leaf--one">
+                <path d="M20.8 7.5c.1-2.2 1.4-3.8 3.8-4.4.1 2.3-1 3.9-3.8 4.4Z"/>
+              </g>
+              <g class="field-icon__leaf field-icon__leaf--two">
+                <path d="M22 6.4c1.1-2 3-2.5 4.9-1.9-1 2.1-2.7 2.9-4.9 1.9Z"/>
+              </g>
+              <g class="field-icon__leaf field-icon__leaf--three">
+                <path d="M19.8 8.6c-2-1.1-3.9-.6-5.1 1.2 2 1.2 3.9.8 5.1-1.2Z"/>
+              </g>
+            </svg>
+            Email
+          </label>
+          <div class="auth-input-field">
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+
+          <label for="password">
+            <svg class="field-icon field-icon--password" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+              <path class="field-icon__outline" d="M9 13v-3.5a4.5 4.5 0 0 1 9 0V13"/>
+              <rect class="field-icon__outline" x="6.5" y="13" width="14" height="11" rx="2.5"/>
+              <path class="field-icon__outline" d="M13.5 17.5v2"/>
+              <path class="field-icon__stem" d="M17.7 9.1c1.4-1.8 3.1-2.7 5-2.9"/>
+              <g class="field-icon__leaf field-icon__leaf--one">
+                <path d="M19.4 7.4c.3-2.2 1.8-3.7 4.2-4-.1 2.3-1.4 3.8-4.2 4Z"/>
+              </g>
+              <g class="field-icon__leaf field-icon__leaf--two">
+                <path d="M21.3 6.4c1.3-1.8 3.2-2.1 5-.9-1.2 1.9-3 2.4-5 .9Z"/>
+              </g>
+              <g class="field-icon__leaf field-icon__leaf--three">
+                <path d="M18.6 8.5c-2.1-.8-3.9 0-4.8 2 2.2.9 4 .1 4.8-2Z"/>
+              </g>
+            </svg>
+            Password
+          </label>
+          <div class="password-field auth-input-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3l18 18"/>
+                <path d="M10.6 10.6A3 3 0 0 0 13.4 13.4"/>
+                <path d="M9.2 5.9A14 14 0 0 1 12 5c6.5 0 10 7 10 7a19.2 19.2 0 0 1-4.8 6.1"/>
+                <path d="M6.4 6.4A19.6 19.6 0 0 0 2 12s3.5 7 10 7a11.5 11.5 0 0 0 5.6-1.6"/>
+              </svg>
+            </button>
+          </div>
+
+          <p class="form-error" id="formError" role="alert"></p>
+
+          <div class="login-button-wrap">
+            <span class="login-plant" aria-hidden="true">
+              <span class="login-plant__glow"></span>
+              <svg class="login-plant__art" viewBox="0 0 100 112" focusable="false">
+                <defs>
+                  <linearGradient id="login-plant-stem" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#286342"/>
+                    <stop offset="0.48" stop-color="#94c982"/>
+                    <stop offset="1" stop-color="#39784b"/>
+                  </linearGradient>
+                  <linearGradient id="login-plant-leaf-a" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0" stop-color="#18563b"/>
+                    <stop offset="0.52" stop-color="#399762"/>
+                    <stop offset="1" stop-color="#b4df91"/>
+                  </linearGradient>
+                  <linearGradient id="login-plant-leaf-b" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0" stop-color="#206344"/>
+                    <stop offset="0.54" stop-color="#59ae70"/>
+                    <stop offset="1" stop-color="#d0eaa4"/>
+                  </linearGradient>
+                  <linearGradient id="login-plant-leaf-c" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0" stop-color="#1d6946"/>
+                    <stop offset="0.56" stop-color="#55a96b"/>
+                    <stop offset="1" stop-color="#c5e79b"/>
+                  </linearGradient>
+                  <linearGradient id="login-plant-grass" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0" stop-color="#245c3a"/>
+                    <stop offset="0.55" stop-color="#69a960"/>
+                    <stop offset="1" stop-color="#b6d98b"/>
+                  </linearGradient>
+                </defs>
+                <g class="login-plant__grass" aria-hidden="true">
+                  <g class="login-plant__grass-blade login-plant__grass-blade--one"><path d="M43 111 Q31 96 25 76" pathLength="1"/></g>
+                  <g class="login-plant__grass-blade login-plant__grass-blade--two"><path d="M48 111 Q38 96 36 82" pathLength="1"/></g>
+                  <g class="login-plant__grass-blade login-plant__grass-blade--three"><path d="M53 112 Q48 91 51 72" pathLength="1"/></g>
+                  <g class="login-plant__grass-blade login-plant__grass-blade--four"><path d="M58 111 Q67 94 70 78" pathLength="1"/></g>
+                  <g class="login-plant__grass-blade login-plant__grass-blade--five"><path d="M63 111 Q76 99 82 81" pathLength="1"/></g>
+                </g>
+                <g class="login-plant__sprout login-plant__sprout--one">
+                  <path class="login-plant__sprout-stem" d="M49 112 C47 101 52 92 50 82 C48 71 49 62 48 49" pathLength="1"/>
+                  <path class="login-plant__sprout-branch" d="M50 80 C44 77 39 73 35 67" pathLength="1"/>
+                  <path class="login-plant__sprout-branch" d="M49 66 C55 63 59 59 62 54" pathLength="1"/>
+                  <g class="login-plant__leaf login-plant__leaf--one-a">
+                    <path class="login-plant__leaf-surface" d="M35 68 C25 68 18 62 16 52 C26 52 34 57 38 65 Q39 67 35 68Z" fill="url(#login-plant-leaf-a)"/>
+                    <path class="login-plant__vein" d="M37 66 Q28 59 18 53"/><path class="login-plant__highlight" d="M22 55 Q30 58 35 64"/>
+                  </g>
+                  <g class="login-plant__leaf login-plant__leaf--one-b">
+                    <path class="login-plant__leaf-surface" d="M61 56 C64 47 72 42 82 43 C80 53 73 59 63 61 Q60 60 61 56Z" fill="url(#login-plant-leaf-b)"/>
+                    <path class="login-plant__vein" d="M62 59 Q72 51 80 44"/><path class="login-plant__highlight" d="M67 56 Q74 50 78 46"/>
+                  </g>
+                  <g class="login-plant__leaf login-plant__leaf--one-c">
+                    <path class="login-plant__leaf-surface" d="M47 49 C40 43 38 34 42 25 C50 31 53 39 51 47 Q50 50 47 49Z" fill="url(#login-plant-leaf-c)"/>
+                    <path class="login-plant__vein" d="M49 48 Q45 37 43 27"/><path class="login-plant__highlight" d="M48 42 Q46 35 44 31"/>
+                  </g>
+                </g>
+                <g class="login-plant__sprout login-plant__sprout--two">
+                  <path class="login-plant__sprout-stem" d="M56 112 C57 101 64 93 68 83 C72 74 75 66 78 56" pathLength="1"/>
+                  <path class="login-plant__sprout-branch" d="M67 84 C61 81 57 77 55 72" pathLength="1"/>
+                  <path class="login-plant__sprout-branch" d="M74 68 C80 66 84 62 87 57" pathLength="1"/>
+                  <g class="login-plant__leaf login-plant__leaf--two-a">
+                    <path class="login-plant__leaf-surface" d="M55 73 C46 70 42 63 44 54 C53 57 58 63 58 71 Q57 74 55 73Z" fill="url(#login-plant-leaf-b)"/>
+                    <path class="login-plant__vein" d="M56 71 Q50 62 45 55"/><path class="login-plant__highlight" d="M54 67 Q50 61 47 58"/>
+                  </g>
+                  <g class="login-plant__leaf login-plant__leaf--two-b">
+                    <path class="login-plant__leaf-surface" d="M86 59 C88 50 95 45 104 45 C103 54 97 60 88 63 Q85 62 86 59Z" fill="url(#login-plant-leaf-a)"/>
+                    <path class="login-plant__vein" d="M87 61 Q95 53 102 47"/><path class="login-plant__highlight" d="M92 58 Q97 52 100 49"/>
+                  </g>
+                  <g class="login-plant__leaf login-plant__leaf--two-c">
+                    <path class="login-plant__leaf-surface" d="M77 57 C72 50 73 41 79 34 C85 41 86 49 81 56 Q79 59 77 57Z" fill="url(#login-plant-leaf-c)"/>
+                    <path class="login-plant__vein" d="M79 56 Q78 46 79 36"/><path class="login-plant__highlight" d="M80 50 Q80 43 80 39"/>
+                  </g>
+                </g>
+                <g class="login-plant__sprout login-plant__sprout--three">
+                  <path class="login-plant__sprout-stem" d="M62 112 C68 103 75 98 78 88 C81 79 84 71 88 65" pathLength="1"/>
+                  <path class="login-plant__sprout-branch" d="M77 90 C71 87 68 83 66 78" pathLength="1"/>
+                  <path class="login-plant__sprout-branch" d="M84 74 C90 73 94 69 97 64" pathLength="1"/>
+                  <g class="login-plant__leaf login-plant__leaf--three-a">
+                    <path class="login-plant__leaf-surface" d="M66 79 C58 75 56 68 60 60 C67 64 71 70 69 77 Q68 80 66 79Z" fill="url(#login-plant-leaf-a)"/>
+                    <path class="login-plant__vein" d="M68 77 Q64 68 61 62"/><path class="login-plant__highlight" d="M67 73 Q64 67 63 65"/>
+                  </g>
+                  <g class="login-plant__leaf login-plant__leaf--three-b">
+                    <path class="login-plant__leaf-surface" d="M96 66 C98 58 104 54 112 55 C111 63 105 68 98 70 Q95 69 96 66Z" fill="url(#login-plant-leaf-b)"/>
+                    <path class="login-plant__vein" d="M97 68 Q104 61 110 56"/><path class="login-plant__highlight" d="M101 65 Q106 60 108 58"/>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <button class="primary-button" type="submit">
+              Log in <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </form>
+
+        <p class="auth-switch">
+          Don't have an account?
+          <a href="/register">Create one</a>
+        </p>
+      </section>
+      <div class="butterfly-stage">
+        <canvas class="butterfly-trail" aria-hidden="true"></canvas>
+        <div class="login-butterfly" aria-hidden="true">
+          <svg class="login-butterfly__art" viewBox="0 0 100 82" focusable="false">
+            <defs>
+              <linearGradient id="butterfly-upper" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset=".2" stop-color="#fff8e8"/>
+                <stop offset=".48" stop-color="#ffd995"/>
+                <stop offset=".76" stop-color="#ffad45"/>
+                <stop offset="1" stop-color="#ef6c20"/>
+              </linearGradient>
+              <linearGradient id="butterfly-lower" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fffef8"/>
+                <stop offset=".32" stop-color="#fff0d0"/>
+                <stop offset=".68" stop-color="#ffd28a"/>
+                <stop offset="1" stop-color="#f47e2a"/>
+              </linearGradient>
+              <linearGradient id="butterfly-body" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#8e431c"/>
+                <stop offset=".48" stop-color="#fff4d8"/>
+                <stop offset="1" stop-color="#a94d1d"/>
+              </linearGradient>
+              <radialGradient id="butterfly-eyespot">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset=".28" stop-color="#fff0c2"/>
+                <stop offset=".58" stop-color="#ff9c35"/>
+                <stop offset="1" stop-color="#e86620"/>
+              </radialGradient>
+              <linearGradient id="butterfly-antennae" class="login-butterfly__antennae-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff8dd"/>
+                <stop offset=".38" stop-color="#aeeeff"/>
+                <stop offset=".72" stop-color="#d2b8ff"/>
+                <stop offset="1" stop-color="#ffbd78"/>
+              </linearGradient>
+            </defs>
+            <g class="login-butterfly__wings">
+              <g class="login-butterfly__wing login-butterfly__wing--left">
+                <path class="login-butterfly__upper-wing" d="M48 41C40 32 26 13 12 5 7 2 4 6 5 13 6 24 11 33 19 39 11 39 6 43 7 48 9 54 19 55 28 51 36 48 43 45 49 44Z"/>
+                <g class="login-butterfly__tail login-butterfly__tail--left">
+                  <path class="login-butterfly__tail-shape" d="M17 64C13 70 10 77 5 91 15 83 18 74 21 67Z"/>
+                  <path class="login-butterfly__tail-vein" d="M17 66C13 73 10 81 7 88"/>
+                </g>
+                <path class="login-butterfly__lower-wing" d="M47 47C38 45 25 43 15 46 7 48 5 53 9 59 11 62 14 63 13 67 11 72 16 76 22 75 29 73 34 68 38 62 42 57 46 53 49 51Z"/>
+                <path class="login-butterfly__vein" d="M47 42C34 34 19 16 8 7M46 43C34 38 18 27 6 17M45 44C32 42 17 37 7 32M42 46C31 47 18 48 8 46M47 49C34 47 21 46 12 48M46 50C35 52 21 57 10 57M44 53C36 59 29 68 21 74"/>
+                <circle class="login-butterfly__eyespot" cx="20" cy="66" r="3.4"/>
+              </g>
+              <g class="login-butterfly__wing login-butterfly__wing--right">
+                <path class="login-butterfly__upper-wing" d="M48 41C40 32 26 13 12 5 7 2 4 6 5 13 6 24 11 33 19 39 11 39 6 43 7 48 9 54 19 55 28 51 36 48 43 45 49 44Z"/>
+                <g class="login-butterfly__tail login-butterfly__tail--right">
+                  <path class="login-butterfly__tail-shape" d="M17 64C13 70 10 77 5 91 15 83 18 74 21 67Z"/>
+                  <path class="login-butterfly__tail-vein" d="M17 66C13 73 10 81 7 88"/>
+                </g>
+                <path class="login-butterfly__lower-wing" d="M47 47C38 45 25 43 15 46 7 48 5 53 9 59 11 62 14 63 13 67 11 72 16 76 22 75 29 73 34 68 38 62 42 57 46 53 49 51Z"/>
+                <path class="login-butterfly__vein" d="M47 42C34 34 19 16 8 7M46 43C34 38 18 27 6 17M45 44C32 42 17 37 7 32M42 46C31 47 18 48 8 46M47 49C34 47 21 46 12 48M46 50C35 52 21 57 10 57M44 53C36 59 29 68 21 74"/>
+                <circle class="login-butterfly__eyespot" cx="20" cy="66" r="3.4"/>
+              </g>
+            </g>
+            <g class="login-butterfly__body">
+              <g class="login-butterfly__antennae">
+                <path class="login-butterfly__antennae-stem" d="M49 36C45 25 40 12 29 8M51 36C55 25 60 12 71 8"/>
+                <ellipse class="login-butterfly__antennae-club" cx="27" cy="8" rx="3.6" ry="2.25" transform="rotate(-28 27 8)"/>
+                <ellipse class="login-butterfly__antennae-club" cx="73" cy="8" rx="3.6" ry="2.25" transform="rotate(28 73 8)"/>
+                <circle class="login-butterfly__antennae-glint" cx="26.5" cy="7.4" r=".8"/>
+                <circle class="login-butterfly__antennae-glint" cx="73.5" cy="7.4" r=".8"/>
+              </g>
+              <path class="login-butterfly__thorax" d="M50 34c-4 0-5 8-4 16s2 10 4 10 4-2 4-10-1-16-4-16Z"/>
+              <path class="login-butterfly__abdomen" d="M48 56Q50 61 52 56l-1 10q-1 3-2 0Z"/>
+            </g>
+          </svg>
+        </div>
+        <div class="butterfly-controls" role="group" aria-label="Butterfly controls">
+          <button class="butterfly-follow" type="button" aria-pressed="false" aria-label="Follow cursor">
+            Follow cursor
+          </button>
+          <button class="butterfly-motion" type="button" aria-pressed="false" aria-label="Pause butterfly motion">
+            Pause motion
+          </button>
+        </div>
+      </div>
+      <footer class="waterline-footer">
+        <svg class="waterline-art" viewBox="0 0 1440 88" preserveAspectRatio="none" aria-hidden="true">
+          <g class="waterline waterline-back">
+            <path d="M-80 38 C40 12 160 64 280 38 S520 12 640 38 S880 64 1000 38 S1240 12 1360 38 S1600 64 1720 38"/>
+          </g>
+          <g class="waterline waterline-mid">
+            <path d="M-80 52 C40 26 160 78 280 52 S520 26 640 52 S880 78 1000 52 S1240 26 1360 52 S1600 78 1720 52"/>
+          </g>
+          <g class="waterline waterline-front">
+            <path d="M-80 66 C40 40 160 92 280 66 S520 40 640 66 S880 92 1000 66 S1240 40 1360 66 S1600 92 1720 66"/>
+          </g>
+        </svg>
+        <span>@2026 Belupacito <i aria-hidden="true">|</i> Angel Mark<i aria-hidden="true">|</i> Made with care <i aria-hidden="true">|</i> Belupacito 1.0.1</span>
+      </footer>
+    </main>
+
+    <script src="dust-motes.js?v=inp-optimization-1" defer></script>
+    <script src="butterfly.js?v=inp-optimization-1" defer></script>
+    <script src="api-config.js" defer></script>
+    <script src="auth.js?v=inp-optimization-1" defer></script>
+  </body>
+</html>
