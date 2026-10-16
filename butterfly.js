@@ -69,8 +69,8 @@ document.addEventListener("DOMContentLoaded", () => {
         </svg>
       </div>
       <div class="butterfly-controls" role="group" aria-label="Butterfly controls">
-        <button class="butterfly-follow" type="button" aria-pressed="false" aria-label="Follow cursor">Follow cursor</button>
-        <button class="butterfly-motion" type="button" aria-pressed="false" aria-label="Pause butterfly motion">Pause motion</button>
+        <button class="butterfly-follow" type="button" aria-pressed="false" aria-label="Follow cursor (enable motion first)" disabled>Follow cursor</button>
+        <button class="butterfly-motion" type="button" aria-pressed="true" aria-label="Enable butterfly motion">Enable motion</button>
       </div>
     `;
     page.append(stage);
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const position = { x: -120, y: innerHeight * 0.5 };
   let pointer = { x: innerWidth * 0.5, y: innerHeight * 0.5 };
   let following = false;
-  let motionPaused = false;
+  let motionPaused = true;
   let entranceStarted = false;
   let pauseFlight = null;
   let segment = null;
@@ -232,6 +232,23 @@ document.addEventListener("DOMContentLoaded", () => {
     butterfly.classList.remove("is-landed");
   };
 
+  const parkButterfly = () => {
+    pauseFlight = null;
+    segment = null;
+    Object.assign(position, { x: -120, y: innerHeight * 0.5 });
+    previousX = position.x;
+    previousY = position.y;
+    heading = 0;
+    headingVelocity = 0;
+    butterfly.style.left = `${position.x}px`;
+    butterfly.style.top = `${position.y}px`;
+    butterfly.style.setProperty("--butterfly-yaw", "0deg");
+    butterfly.classList.remove("is-visible");
+    butterfly.classList.add("is-motion-paused");
+    particles.length = 0;
+    if (context) context.clearRect(0, 0, innerWidth, innerHeight);
+  };
+
   const followPointer = (event) => {
     pointer = keepOnscreen({ x: event.clientX - 8, y: event.clientY - 22 });
   };
@@ -260,14 +277,10 @@ document.addEventListener("DOMContentLoaded", () => {
     motionPaused = paused;
     if (paused) {
       if (animateExit) {
-        const exitX = position.x < innerWidth / 2 ? innerWidth + 120 : -120;
-        const exitY = Math.max(64, Math.min(innerHeight - 64, position.y + (Math.random() - 0.5) * innerHeight * 0.35));
         pauseFlight = "exit";
-        beginFlight({ x: exitX, y: exitY }, performance.now(), 900, false);
+        beginFlight({ x: -120, y: innerHeight * 0.5 }, performance.now(), 900, false);
       } else {
-        pauseFlight = null;
-        segment = null;
-        butterfly.classList.add("is-motion-paused");
+        parkButterfly();
       }
       followButton.disabled = true;
       followButton.setAttribute("aria-pressed", String(following));
@@ -284,8 +297,9 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         pauseFlight = "return";
         butterfly.classList.remove("is-motion-paused");
+        butterfly.classList.add("is-visible");
         page.classList.toggle("butterfly-motion-enabled", reducedMotion.matches);
-        beginFlight(keepOnscreen(randomPoint()), performance.now(), 1050, false);
+        beginFlight(keepOnscreen(randomPoint()), performance.now(), 1050, false, true);
         motionButton.disabled = true;
       }
     }
@@ -368,11 +382,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const shouldLand = segment.shouldLand;
           segment = null;
           if (pauseFlight === "exit") {
-            pauseFlight = null;
-            butterfly.classList.add("is-motion-paused");
+            parkButterfly();
             page.classList.remove("butterfly-motion-enabled");
-            particles.length = 0;
-            if (context) context.clearRect(0, 0, innerWidth, innerHeight);
           } else if (pauseFlight === "return") {
             pauseFlight = null;
             motionPaused = false;
@@ -503,9 +514,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   resizeTrail();
-  page.classList.toggle("butterfly-motion-enabled", reducedMotion.matches);
-  butterfly.style.left = `${position.x}px`;
-  butterfly.style.top = `${position.y}px`;
+  followButton.disabled = true;
+  followButton.setAttribute("aria-label", "Follow cursor (enable motion first)");
+  motionButton.setAttribute("aria-pressed", "true");
+  motionButton.textContent = "Enable motion";
+  motionButton.setAttribute("aria-label", "Enable butterfly motion");
+  page.classList.toggle("butterfly-motion-enabled", reducedMotion.matches && !motionPaused);
+  parkButterfly();
   startEntrance();
   scheduleFrame();
 });

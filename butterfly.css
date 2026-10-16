@@ -122,26 +122,69 @@
 }
 .butterfly-follow,
 .butterfly-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 9px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(205, 220, 208, 0.55);
   border-radius: 999px;
-  background: rgba(18, 54, 39, 0.62);
-  color: #fffdf2;
+  background-color: rgba(73, 91, 82, 0.82);
+  background-image: linear-gradient(112deg, transparent 38%, rgba(225, 255, 237, 0.04) 44%, rgba(225, 255, 237, 0.3) 50%, rgba(255, 255, 255, 0.12) 53%, transparent 62%);
+  background-repeat: no-repeat;
+  background-size: 240% 100%;
+  background-position: 140% 0;
+  color: #e2eae3;
   font: inherit;
   font-size: 12px;
   letter-spacing: 0.01em;
   box-shadow: 0 4px 18px rgba(5, 27, 17, 0.2);
   backdrop-filter: blur(8px);
   cursor: pointer;
+  animation: butterfly-control-spark-sweep 7s ease-in-out infinite;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
 }
+.butterfly-follow::before,
+.butterfly-motion::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #aab8ad;
+  box-shadow: 0 0 0 2px rgba(211, 225, 215, 0.13);
+  content: "";
+}
+.butterfly-follow[aria-pressed="true"],
+.butterfly-motion[aria-pressed="false"] {
+  border-color: rgba(189, 232, 213, 0.86);
+  background-color: rgba(36, 116, 92, 0.92);
+  color: #f6fff8;
+  box-shadow: 0 4px 20px rgba(5, 27, 17, 0.24), 0 0 12px rgba(140, 226, 183, 0.18);
+}
+.butterfly-follow[aria-pressed="true"]::before,
+.butterfly-motion[aria-pressed="false"]::before {
+  background: #c9f7dc;
+  box-shadow: 0 0 0 2px rgba(201, 247, 220, 0.19), 0 0 8px rgba(201, 247, 220, 0.72);
+}
+.butterfly-follow:disabled {
+  border-color: rgba(179, 194, 182, 0.4);
+  background-color: rgba(65, 79, 71, 0.74);
+  color: rgba(226, 234, 227, 0.76);
+  box-shadow: 0 4px 14px rgba(5, 27, 17, 0.14);
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+.butterfly-follow:disabled::before { background: #87958a; box-shadow: 0 0 0 2px rgba(179, 194, 182, 0.12); }
 .butterfly-follow:hover,
-.butterfly-motion:hover { background: rgba(27, 75, 53, 0.82); }
+.butterfly-motion:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .butterfly-follow:focus-visible,
 .butterfly-motion:focus-visible { outline: 2px solid #fff3c7; outline-offset: 3px; }
-.butterfly-follow[aria-pressed="true"],
-.butterfly-motion[aria-pressed="true"] { background: rgba(255, 244, 208, 0.92); color: #264c39; }
-.butterfly-follow:disabled { cursor: not-allowed; opacity: 0.7; }
+.butterfly-follow:disabled:hover { filter: none; transform: none; }
 .butterfly-motion:disabled { cursor: progress; opacity: 0.7; }
+
+@keyframes butterfly-control-spark-sweep {
+  0%, 18% { background-position: 140% 0; }
+  82%, 100% { background-position: -40% 0; }
+}
 
 @keyframes butterfly-wing-left {
   0%, 100% { transform: rotateY(8deg) rotateZ(-3deg); }
@@ -165,6 +208,8 @@
   .login-butterfly__wing,
   .login-butterfly__tail,
   .login-butterfly__antennae-gradient stop { animation: none !important; }
+  .butterfly-follow,
+  .butterfly-motion { animation: none; }
   .butterfly-follow,
   .butterfly-motion { backdrop-filter: none; }
   .auth-page.butterfly-motion-enabled .login-butterfly__wing--left,

@@ -235,7 +235,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
   padding: 0 20px 22px;
   overflow: hidden;
   color: rgba(244, 248, 242, 0.68);
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.11em;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.34);
   pointer-events: none;
@@ -271,7 +271,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
 
 @media (max-width: 460px) {
   .welcome-screen { padding-bottom: 118px; }
-  .waterline-footer { min-height: 84px; padding-bottom: 18px; font-size: 9px; }
+  .waterline-footer { min-height: 84px; padding-bottom: 18px; font-size: 13px; }
   .waterline-art { height: 74px; }
 }
 
@@ -487,7 +487,6 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .pet-selector > div { display: flex; flex-wrap: wrap; gap: 7px; }
 .pet-choice, .quick-actions button, .fish-prompts button { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--panel); color: var(--ink); font-size: 12px; }
 .pet-choice { display: inline-flex; align-items: center; gap: 5px; }
-.pet-choice .ui-icon { width: 16px; height: 16px; flex-basis: 16px; }
 .pet-choice.selected, .pet-choice:hover, .quick-actions button:hover, .fish-prompts button:hover { border-color: var(--mint-deep); background: #e9f7ee; }
 .quick-actions, .fish-prompts { display: grid; gap: 7px; margin-top: 18px; }
 .quick-actions button, .fish-prompts button { display: flex; align-items: center; gap: 8px; text-align: left; }
@@ -541,7 +540,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .send-button.is-generating .send-arrow { display: none; }
 .send-button.is-generating .stop-icon { display: block; }
 .composer-hint { max-width: 780px; margin: 7px auto 0; color: var(--muted); font-size: 10px; text-align: right; }
-.app-footer { padding: 16px 24px 20px; background: rgba(255, 255, 255, 0.78); color: var(--muted); font-size: 11px; text-align: center; }
+.app-footer { padding: 16px 24px 20px; background: rgba(255, 255, 255, 0.78); color: var(--muted); font-size: 13px; text-align: center; }
 .app-footer strong { color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
