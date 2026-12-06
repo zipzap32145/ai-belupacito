@@ -323,7 +323,7 @@
     const bounds = scene.getBoundingClientRect();
     width = bounds.width;
     height = bounds.height;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -333,7 +333,7 @@
       sparkleContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
-    const desiredCount = Math.max(32, Math.min(48, Math.round(width * height / 18000)));
+    const desiredCount = Math.max(20, Math.min(36, Math.round(width * height / 30000)));
     while (motes.length < desiredCount) {
       motes.push({
         x: Math.random(),
@@ -348,7 +348,7 @@
       });
     }
     motes.length = desiredCount;
-    const lightCount = Math.max(3, Math.min(5, Math.round(width / 360)));
+    const lightCount = Math.max(2, Math.min(4, Math.round(width / 520)));
     while (glowLights.length < lightCount) {
       glowLights.push({
         x: Math.random(),
@@ -503,7 +503,7 @@
   const animate = (timestamp) => {
     frame = null;
     if (scene.hidden) return;
-    if (previousTime && timestamp - previousTime < 1000 / 24) {
+    if (previousTime && timestamp - previousTime < 1000 / 20) {
       frame = window.requestAnimationFrame(animate);
       return;
     }

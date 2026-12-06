@@ -46,9 +46,20 @@ if (welcomeScreen) {
   let backgroundFrame = null;
   let previousTimestamp = 0;
   let elapsed = 15;
+  let lastRenderTimestamp = 0;
 
   const animateWelcomeBackground = (timestamp) => {
     backgroundFrame = null;
+    if (document.hidden || welcomeScreen.hidden) {
+      previousTimestamp = 0;
+      lastRenderTimestamp = 0;
+      return;
+    }
+    if (lastRenderTimestamp && timestamp - lastRenderTimestamp < 1000 / 30) {
+      backgroundFrame = window.requestAnimationFrame(animateWelcomeBackground);
+      return;
+    }
+    lastRenderTimestamp = timestamp;
     const delta = previousTimestamp ? Math.min(timestamp - previousTimestamp, 50) : 0;
     previousTimestamp = timestamp;
     elapsed += delta / 1000;
@@ -77,7 +88,7 @@ if (welcomeScreen) {
   };
 
   const scheduleWelcomeBackground = () => {
-    if (backgroundFrame === null && !document.hidden) {
+    if (backgroundFrame === null && !document.hidden && !welcomeScreen.hidden) {
       backgroundFrame = window.requestAnimationFrame(animateWelcomeBackground);
     }
   };
@@ -87,6 +98,7 @@ if (welcomeScreen) {
       if (backgroundFrame !== null) window.cancelAnimationFrame(backgroundFrame);
       backgroundFrame = null;
       previousTimestamp = 0;
+      lastRenderTimestamp = 0;
       return;
     }
     scheduleWelcomeBackground();

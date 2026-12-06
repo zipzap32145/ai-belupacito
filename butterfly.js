@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let previousY = position.y;
 
   const resizeTrail = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1);
     trail.width = Math.round(innerWidth * ratio);
     trail.height = Math.round(innerHeight * ratio);
     trail.style.width = `${innerWidth}px`;
@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
       life: 0.62 + Math.random() * 0.42,
       age: 0,
     });
-    if (particles.length > 68) particles.shift();
+    if (particles.length > 22) particles.shift();
   };
 
   const drawTrail = (delta) => {
@@ -156,13 +156,13 @@ document.addEventListener("DOMContentLoaded", () => {
       context.beginPath();
       context.fillStyle = `rgba(${particle.color}, ${opacity * 0.2})`;
       context.shadowColor = `rgba(${particle.color}, ${opacity * 0.92})`;
-      context.shadowBlur = 18;
+      context.shadowBlur = 8;
       context.arc(particle.x, particle.y, radius * 2.2, 0, Math.PI * 2);
       context.fill();
       context.beginPath();
       context.fillStyle = `rgba(255, 252, 240, ${opacity * 0.86})`;
       context.shadowColor = `rgba(255, 164, 76, ${opacity * 0.8})`;
-      context.shadowBlur = 8;
+      context.shadowBlur = 3;
       context.arc(particle.x, particle.y, radius * 0.62, 0, Math.PI * 2);
       context.fill();
     }
@@ -439,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     butterfly.style.top = `${position.y}px`;
     if (
       !butterfly.classList.contains("is-landed")
-      && now - lastParticleTime > 38
+      && now - lastParticleTime > 100
       && Math.hypot(travelX, travelY) > 0.08
     ) {
       addParticle(position.x, position.y, travelX, travelY);
@@ -449,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const animate = (timestamp) => {
     animationFrame = null;
-    if (lastTimestamp && timestamp - lastTimestamp < 1000 / 30) {
+    if (lastTimestamp && timestamp - lastTimestamp < 1000 / 20) {
       animationFrame = window.requestAnimationFrame(animate);
       return;
     }
