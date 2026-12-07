@@ -15,7 +15,7 @@
       ],
       "python": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
       "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
+      "console": "internalConsole",
       "serverReadyAction": {
         "pattern": "Uvicorn running on (https?://\\S+)",
         "uriFormat": "%s/welcome",

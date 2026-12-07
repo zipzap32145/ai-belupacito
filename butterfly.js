@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
       life: 0.62 + Math.random() * 0.42,
       age: 0,
     });
-    if (particles.length > 22) particles.shift();
+    if (particles.length > 14) particles.shift();
   };
 
   const drawTrail = (delta) => {
@@ -156,13 +156,13 @@ document.addEventListener("DOMContentLoaded", () => {
       context.beginPath();
       context.fillStyle = `rgba(${particle.color}, ${opacity * 0.2})`;
       context.shadowColor = `rgba(${particle.color}, ${opacity * 0.92})`;
-      context.shadowBlur = 8;
+      context.shadowBlur = 5;
       context.arc(particle.x, particle.y, radius * 2.2, 0, Math.PI * 2);
       context.fill();
       context.beginPath();
       context.fillStyle = `rgba(255, 252, 240, ${opacity * 0.86})`;
       context.shadowColor = `rgba(255, 164, 76, ${opacity * 0.8})`;
-      context.shadowBlur = 3;
+      context.shadowBlur = 2;
       context.arc(particle.x, particle.y, radius * 0.62, 0, Math.PI * 2);
       context.fill();
     }
@@ -439,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     butterfly.style.top = `${position.y}px`;
     if (
       !butterfly.classList.contains("is-landed")
-      && now - lastParticleTime > 100
+      && now - lastParticleTime > 130
       && Math.hypot(travelX, travelY) > 0.08
     ) {
       addParticle(position.x, position.y, travelX, travelY);
@@ -449,11 +449,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const animate = (timestamp) => {
     animationFrame = null;
-    if (lastTimestamp && timestamp - lastTimestamp < 1000 / 20) {
+    if (lastTimestamp && timestamp - lastTimestamp < 1000 / 18) {
       animationFrame = window.requestAnimationFrame(animate);
       return;
     }
-    const delta = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.05) : 0;
+    const delta = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.06) : 0;
     lastTimestamp = timestamp;
     frameTime = timestamp;
     updateButterfly(timestamp, delta * 1000);

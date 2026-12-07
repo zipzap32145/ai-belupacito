@@ -109,7 +109,7 @@ if (welcomeScreen) {
       lastRenderTimestamp = 0;
       return;
     }
-    if (lastRenderTimestamp && timestamp - lastRenderTimestamp < 1000 / 30) {
+    if (lastRenderTimestamp && timestamp - lastRenderTimestamp < 1000 / 24) {
       backgroundFrame = window.requestAnimationFrame(animateWelcomeBackground);
       return;
     }
@@ -322,7 +322,7 @@ function revealAssistantResponse(message, text, signal) {
 }
 
 const liquidEmblems = new Set();
-let liquidAnimationFrame = null;
+let liquidAnimationTimer = null;
 
 function isEmblemVisible(svg) {
   if (!svg.isConnected || !svg.getClientRects().length) return false;
@@ -334,15 +334,17 @@ function isEmblemVisible(svg) {
 
 function scheduleLiquidEmblems() {
   if (
-    liquidAnimationFrame !== null
+    liquidAnimationTimer !== null
     || document.hidden
     || ![...liquidEmblems].some(isEmblemVisible)
   ) return;
-  liquidAnimationFrame = window.requestAnimationFrame(animateLiquidEmblems);
+  liquidAnimationTimer = window.setTimeout(() => {
+    liquidAnimationTimer = null;
+    if (!document.hidden) animateLiquidEmblems(performance.now());
+  }, 1000 / 30);
 }
 
 function animateLiquidEmblems(timestamp) {
-  liquidAnimationFrame = null;
   if (document.hidden) return;
 
   const elapsed = timestamp / 1000;
@@ -356,7 +358,7 @@ function animateLiquidEmblems(timestamp) {
     const path = svg.querySelector("[data-liquid-path]");
     if (!path) return;
     const points = [];
-    const segments = 40;
+    const segments = 32;
     for (let index = 0; index < segments; index += 1) {
       const angle = (index / segments) * Math.PI * 2;
       const radius = 38
@@ -402,9 +404,9 @@ function registerLiquidEmblem(svg) {
 }
 
 function handleLiquidVisibilityChange() {
-  if (document.hidden && liquidAnimationFrame !== null) {
-    window.cancelAnimationFrame(liquidAnimationFrame);
-    liquidAnimationFrame = null;
+  if (document.hidden && liquidAnimationTimer !== null) {
+    window.clearTimeout(liquidAnimationTimer);
+    liquidAnimationTimer = null;
   } else {
     scheduleLiquidEmblems();
   }

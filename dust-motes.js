@@ -76,7 +76,7 @@
   };
 
   const createSweepParticles = (x, bounds, intensity, time) => {
-    for (let index = 0; index < 2; index += 1) {
+    for (let index = 0; index < 1; index += 1) {
       const depth = random(0.4, 1);
       sweepParticles.push({
         x,
@@ -93,7 +93,7 @@
         born: time,
       });
     }
-    if (sweepParticles.length > 80) sweepParticles.splice(0, sweepParticles.length - 80);
+    if (sweepParticles.length > 40) sweepParticles.splice(0, sweepParticles.length - 40);
   };
 
   const drawSunlightRays = (sourceX, sourceY, centerAngle, time, titleBounds) => {
@@ -152,7 +152,7 @@
         * (0.96 + 0.04 * Math.sin(time * 0.24 + beam.phase));
       context.globalAlpha = opacity;
       const points = [];
-      const steps = 18;
+      const steps = 14;
 
       for (let step = 0; step <= steps; step += 1) {
         const progress = step / steps;
@@ -212,9 +212,8 @@
         context.filter = "none";
       };
 
-      fillRayLayer(1, 0.52, Math.min(42, 18 + rayWidth * 0.14));
-      fillRayLayer(0.68, 0.58, Math.min(32, 12 + rayWidth * 0.09));
-      fillRayLayer(0.34, 0.5, Math.min(24, 10 + rayWidth * 0.06));
+      fillRayLayer(1, 0.52, Math.min(30, 14 + rayWidth * 0.1));
+      fillRayLayer(0.42, 0.54, Math.min(16, 7 + rayWidth * 0.05));
     }
 
     const initialSweepReady = titleSweep.initialSweepPending
@@ -335,7 +334,7 @@
       sparkleContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
-    const desiredCount = Math.max(12, Math.min(24, Math.round(width * height / 42000)));
+    const desiredCount = Math.max(8, Math.min(16, Math.round(width * height / 60000)));
     while (motes.length < desiredCount) {
       motes.push({
         x: Math.random(),
@@ -350,7 +349,7 @@
       });
     }
     motes.length = desiredCount;
-    const lightCount = Math.max(1, Math.min(3, Math.round(width / 700)));
+    const lightCount = Math.max(1, Math.min(2, Math.round(width / 900)));
     while (glowLights.length < lightCount) {
       glowLights.push({
         x: Math.random(),
@@ -375,7 +374,7 @@
 
     const isWelcome = scene.classList.contains("welcome-screen");
     const prefix = isWelcome ? "--welcome-" : "--auth-";
-    const sceneStyle = getComputedStyle(scene);
+    const sceneStyle = scene.style;
     const sourceXPercent = Number.parseFloat(sceneStyle.getPropertyValue(`${prefix}sun-x`)) || 1;
     const sourceYPercent = Number.parseFloat(sceneStyle.getPropertyValue(`${prefix}sun-y`)) || 1;
     const beamAngle = Number.parseFloat(sceneStyle.getPropertyValue(`${prefix}beam-angle`)) || 52;
@@ -401,8 +400,8 @@
     }
     const titleGlow = drawSunlightRays(sourceX, sourceY, centerAngle, time, titleBounds);
     if (title) {
-      title.style.setProperty("--welcome-title-ray-alpha", `${0.08 + titleGlow * 0.56}`);
-      title.style.setProperty("--welcome-title-ray-blur", `${7 + titleGlow * 25}px`);
+      title.style.setProperty("--welcome-title-ray-alpha", `${0.06 + titleGlow * 0.44}`);
+      title.style.setProperty("--welcome-title-ray-blur", `${5 + titleGlow * 18}px`);
     }
 
     for (const light of glowLights) {
@@ -509,11 +508,11 @@
       frameDelta = 0;
       return;
     }
-    if (previousTime && timestamp - previousTime < 1000 / 20) {
+    if (previousTime && timestamp - previousTime < 1000 / 18) {
       frame = window.requestAnimationFrame(animate);
       return;
     }
-    frameDelta = previousTime ? Math.min(timestamp - previousTime, 40) / 1000 : 0;
+    frameDelta = previousTime ? Math.min(timestamp - previousTime, 60) / 1000 : 0;
     if (previousTime) {
       elapsed += frameDelta;
     }
