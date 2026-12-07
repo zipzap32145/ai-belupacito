@@ -11,6 +11,8 @@ if (!token) navigateTo("/login");
 
 const welcomeScreen = document.getElementById("welcomeScreen");
 const chatScreen = document.getElementById("chatScreen");
+const aboutSection = document.getElementById("aboutSection");
+const careFeaturesSection = document.getElementById("careFeatures");
 const startButton = document.getElementById("startButton");
 const newChatButton = document.getElementById("newChatButton");
 const clearConversationButton = document.getElementById("clearConversationButton");
@@ -25,6 +27,47 @@ const recentConversations = document.getElementById("recentConversations");
 const userGreeting = document.getElementById("userGreeting");
 const petChoices = document.querySelectorAll("[data-pet-type]");
 const fishPrompts = document.getElementById("fishPrompts");
+
+if (aboutSection && careFeaturesSection) {
+  const revealTargets = [aboutSection, careFeaturesSection];
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("about-reveal-enabled");
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    revealTargets.forEach((section) => revealObserver.observe(section));
+  } else {
+    revealTargets.forEach((section) => section.classList.add("is-visible"));
+  }
+
+  const aboutVisual = aboutSection.querySelector(".about-visual");
+  if (aboutVisual && window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+    let pointerFrame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    aboutVisual.addEventListener("pointermove", (event) => {
+      const bounds = aboutVisual.getBoundingClientRect();
+      pointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 7;
+      pointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * -7;
+      if (pointerFrame) return;
+      pointerFrame = window.requestAnimationFrame(() => {
+        pointerFrame = 0;
+        aboutVisual.style.setProperty("--tilt-y", `${pointerX}deg`);
+        aboutVisual.style.setProperty("--tilt-x", `${pointerY}deg`);
+      });
+    }, { passive: true });
+    aboutVisual.addEventListener("pointerleave", () => {
+      if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      aboutVisual.style.setProperty("--tilt-x", "0deg");
+      aboutVisual.style.setProperty("--tilt-y", "0deg");
+    }, { passive: true });
+  }
+}
 let conversation = [];
 let currentConversationId = null;
 let selectedPetType = null;
@@ -47,10 +90,11 @@ if (welcomeScreen) {
   let previousTimestamp = 0;
   let elapsed = 15;
   let lastRenderTimestamp = 0;
+  let welcomeInView = !("IntersectionObserver" in window);
 
   const animateWelcomeBackground = (timestamp) => {
     backgroundFrame = null;
-    if (document.hidden || welcomeScreen.hidden) {
+    if (document.hidden || welcomeScreen.hidden || !welcomeInView) {
       previousTimestamp = 0;
       lastRenderTimestamp = 0;
       return;
@@ -84,14 +128,29 @@ if (welcomeScreen) {
     welcomeScreen.style.setProperty("--welcome-beam-distance", `${1.07 + Math.cos(curvePhase * 2) * 0.022 - currentY * 0.04}`);
     welcomeScreen.style.setProperty("--welcome-beam-rotate-x", `${motionY * -6}deg`);
     welcomeScreen.style.setProperty("--welcome-beam-rotate-y", `${motionX * 4}deg`);
-    if (!document.hidden) backgroundFrame = window.requestAnimationFrame(animateWelcomeBackground);
+    if (!document.hidden && welcomeInView) backgroundFrame = window.requestAnimationFrame(animateWelcomeBackground);
   };
 
   const scheduleWelcomeBackground = () => {
-    if (backgroundFrame === null && !document.hidden && !welcomeScreen.hidden) {
+    if (backgroundFrame === null && !document.hidden && !welcomeScreen.hidden && welcomeInView) {
       backgroundFrame = window.requestAnimationFrame(animateWelcomeBackground);
     }
   };
+
+  if ("IntersectionObserver" in window) {
+    const welcomeObserver = new IntersectionObserver(([entry]) => {
+      welcomeInView = entry.isIntersecting;
+      if (!welcomeInView) {
+        if (backgroundFrame !== null) window.cancelAnimationFrame(backgroundFrame);
+        backgroundFrame = null;
+        previousTimestamp = 0;
+        lastRenderTimestamp = 0;
+      } else {
+        scheduleWelcomeBackground();
+      }
+    }, { threshold: 0 });
+    welcomeObserver.observe(welcomeScreen);
+  }
 
   const handleWelcomeVisibilityChange = () => {
     if (document.hidden) {
@@ -448,6 +507,8 @@ async function loadConversation(id) {
   messages.innerHTML = "";
   data.messages.forEach((message) => addMessage(message.role, message.content, false, message.created_at));
   welcomeScreen.hidden = true;
+  if (aboutSection) aboutSection.hidden = true;
+  if (careFeaturesSection) careFeaturesSection.hidden = true;
   chatScreen.hidden = false;
   scheduleLiquidEmblems();
   sidePanel.classList.remove("open");
@@ -574,6 +635,8 @@ petChoices.forEach((choice) => choice.addEventListener("click", () => setPetType
 if (token) {
   if (window.location.pathname === "/chat") {
     welcomeScreen.hidden = true;
+    if (aboutSection) aboutSection.hidden = true;
+    if (careFeaturesSection) careFeaturesSection.hidden = true;
     chatScreen.hidden = false;
     showWelcomeMessage();
     scheduleLiquidEmblems();

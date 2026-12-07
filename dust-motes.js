@@ -51,13 +51,15 @@
   let frameDelta = 0;
   let resizeObserver = null;
   let removalObserver = null;
+  let sceneObserver = null;
+  let sceneInView = !("IntersectionObserver" in window);
   let disposed = false;
 
   const random = (min, max) => min + Math.random() * (max - min);
 
   const sunlightBeams = [
-    { angle: -17, width: 0.94, opacity: 0.92, delay: 0, period: 9, fadeIn: 0.65, hold: 3.2, fadeOut: 2.2, motion: 31, phase: 0.2 },
-    { angle: -6, width: 1.04, opacity: 0.84, delay: 0.55, period: 9, fadeIn: 0.72, hold: 3.4, fadeOut: 2.5, motion: 34, phase: 1.7 },
+    { angle: -17, width: 0.94, opacity: 0.62, delay: 0, period: 9, fadeIn: 0.65, hold: 3.2, fadeOut: 2.2, motion: 31, phase: 0.2 },
+    { angle: -6, width: 1.04, opacity: 0.56, delay: 0.55, period: 9, fadeIn: 0.72, hold: 3.4, fadeOut: 2.5, motion: 34, phase: 1.7 },
   ];
   const titleSweep = {
     active: false,
@@ -429,7 +431,7 @@
 
       const pulse = 0.82 + Math.sin(phase * 1.4) * 0.12 + proximity * 0.18;
       const halo = light.radius * scale * (2.4 + depth);
-      const alpha = Math.min(0.34, light.brightness * pulse * (0.12 + depth * 0.1));
+      const alpha = Math.min(0.22, light.brightness * pulse * (0.08 + depth * 0.06));
       const bloom = context.createRadialGradient(x, y, 0, x, y, halo);
       bloom.addColorStop(0, `rgba(255, 255, 238, ${alpha})`);
       bloom.addColorStop(0.08, `rgba(255, 241, 198, ${alpha * 0.8})`);
@@ -502,7 +504,11 @@
 
   const animate = (timestamp) => {
     frame = null;
-    if (scene.hidden) return;
+    if (scene.hidden || !sceneInView) {
+      previousTime = 0;
+      frameDelta = 0;
+      return;
+    }
     if (previousTime && timestamp - previousTime < 1000 / 20) {
       frame = window.requestAnimationFrame(animate);
       return;
@@ -513,22 +519,22 @@
     }
     previousTime = timestamp;
     draw(elapsed);
-    if (!document.hidden && !scene.hidden) frame = window.requestAnimationFrame(animate);
+    if (!document.hidden && !scene.hidden && sceneInView) frame = window.requestAnimationFrame(animate);
   };
 
   const scheduleDraw = () => {
-    if (frame === null && !document.hidden && !scene.hidden) {
+    if (frame === null && !document.hidden && !scene.hidden && sceneInView) {
       frame = window.requestAnimationFrame(animate);
     }
   };
 
   const updateMotion = () => {
-    if (document.hidden || scene.hidden) {
+    if (document.hidden || scene.hidden || !sceneInView) {
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = null;
       previousTime = 0;
       frameDelta = 0;
-      if (!scene.hidden) draw(elapsed);
+      if (!scene.hidden && sceneInView) draw(elapsed);
       return;
     }
     scheduleDraw();
@@ -559,6 +565,7 @@
     window.removeEventListener("pagehide", handlePageHide);
     if (resizeObserver) resizeObserver.disconnect();
     if (removalObserver) removalObserver.disconnect();
+    if (sceneObserver) sceneObserver.disconnect();
     canvas.remove();
     if (sparkleCanvas) sparkleCanvas.remove();
     scene.removeAttribute(initializedAttribute);
@@ -573,6 +580,13 @@
   document.addEventListener("visibilitychange", updateMotion);
   motionPreference.addEventListener("change", updateMotion);
   window.addEventListener("pagehide", handlePageHide);
+  if ("IntersectionObserver" in window) {
+    sceneObserver = new IntersectionObserver(([entry]) => {
+      sceneInView = entry.isIntersecting;
+      updateMotion();
+    }, { threshold: 0 });
+    sceneObserver.observe(scene);
+  }
   resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(scene);
   removalObserver = new MutationObserver((mutations) => {
