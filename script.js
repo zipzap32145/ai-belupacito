@@ -27,6 +27,16 @@ const recentConversations = document.getElementById("recentConversations");
 const userGreeting = document.getElementById("userGreeting");
 const petChoices = document.querySelectorAll("[data-pet-type]");
 const fishPrompts = document.getElementById("fishPrompts");
+let hasMoreConversationMessages = false;
+let oldestConversationMessageId = null;
+let loadingOlderMessages = false;
+const loadOlderMessagesButton = document.createElement("button");
+loadOlderMessagesButton.className = "load-older-messages";
+loadOlderMessagesButton.type = "button";
+loadOlderMessagesButton.textContent = "Load older messages";
+loadOlderMessagesButton.hidden = true;
+messages.appendChild(loadOlderMessagesButton);
+loadOlderMessagesButton.addEventListener("click", loadOlderConversationMessages);
 
 if (aboutSection && careFeaturesSection) {
   const revealTargets = [aboutSection, careFeaturesSection];
@@ -280,7 +290,7 @@ function revealAssistantResponse(message, text, signal) {
       const delta = previousTimestamp === null ? 0 : Math.min(timestamp - previousTimestamp, 50);
       previousTimestamp = timestamp;
       elapsed += delta;
-      const targetCharacters = Math.min(totalCharacters, Math.floor(elapsed * 0.085));
+      const targetCharacters = Math.min(totalCharacters, Math.floor(elapsed * 0.25));
       followResponse = followResponse
         && messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
 
@@ -403,21 +413,31 @@ function handleLiquidVisibilityChange() {
 document.addEventListener("visibilitychange", handleLiquidVisibilityChange);
 registerLiquidEmblem(document.querySelector(".brand-mark"));
 
-function addMessage(role, text, isHtml = false, createdAt = null) {
+function addMessage(role, text, isHtml = false, createdAt = null, insertBefore = null, scrollToBottom = true) {
   const item = document.createElement("article");
   item.className = `message ${role}`;
   const avatar = role === "user"
     ? '<svg class="ui-icon" viewBox="0 0 24 24"><use href="#icon-user"></use></svg>'
     : '<svg class="chat-emblem" viewBox="0 0 100 100"><path class="emblem-outline" data-liquid-path fill="none" stroke="#24745c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M50 12 C70 12 88 30 88 50 C88 70 70 88 50 88 C30 88 12 70 12 50 C12 30 30 12 50 12 Z"/></svg>';
   item.innerHTML = `<div class="avatar" aria-hidden="true">${avatar}</div><div class="message-body"><div class="message-meta"><strong>${role === "user" ? "You" : "Belupacito"}</strong><span>${timestamp(createdAt)}</span></div><div class="message-text">${isHtml ? text : formatReply(text)}</div></div>`;
-  messages.appendChild(item);
+  messages.insertBefore(item, insertBefore);
   registerLiquidEmblem(item.querySelector(".chat-emblem"));
-  messages.scrollTop = messages.scrollHeight;
+  if (scrollToBottom) messages.scrollTop = messages.scrollHeight;
   return item;
 }
 
+function resetMessages() {
+  messages.replaceChildren(loadOlderMessagesButton);
+  loadOlderMessagesButton.hidden = true;
+  loadOlderMessagesButton.disabled = false;
+  loadOlderMessagesButton.textContent = "Load older messages";
+  hasMoreConversationMessages = false;
+  oldestConversationMessageId = null;
+  loadingOlderMessages = false;
+}
+
 function showWelcomeMessage() {
-  messages.innerHTML = "";
+  resetMessages();
   addMessage("assistant", "Hi, I’m Belupacito. I can help you understand what your pet’s symptoms may indicate, what to watch for, and when a veterinarian may be needed.\n\nWhat’s happening with your pet today?");
 }
 
@@ -503,15 +523,50 @@ async function deleteConversation(id) {
 async function loadConversation(id) {
   const data = await api(`/api/conversations/${id}`);
   currentConversationId = data.id;
-  conversation = data.messages.map(({ role, content }) => ({ role, content }));
-  messages.innerHTML = "";
-  data.messages.forEach((message) => addMessage(message.role, message.content, false, message.created_at));
   welcomeScreen.hidden = true;
   if (aboutSection) aboutSection.hidden = true;
   if (careFeaturesSection) careFeaturesSection.hidden = true;
   chatScreen.hidden = false;
+  conversation = data.messages.map(({ role, content }) => ({ role, content }));
+  resetMessages();
+  hasMoreConversationMessages = data.has_more_messages;
+  oldestConversationMessageId = data.next_before_message_id;
+  loadOlderMessagesButton.hidden = !hasMoreConversationMessages;
+  data.messages.forEach((message) => addMessage(message.role, message.content, false, message.created_at));
   scheduleLiquidEmblems();
   sidePanel.classList.remove("open");
+}
+
+async function loadOlderConversationMessages() {
+  if (loadingOlderMessages || !hasMoreConversationMessages || !oldestConversationMessageId || !currentConversationId) return;
+  loadingOlderMessages = true;
+  loadOlderMessagesButton.disabled = true;
+  loadOlderMessagesButton.textContent = "Loading…";
+  const requestedConversationId = currentConversationId;
+  const beforeHeight = messages.scrollHeight;
+  const beforeTop = messages.scrollTop;
+  const insertionPoint = loadOlderMessagesButton.nextSibling;
+  try {
+    const data = await api(`/api/conversations/${requestedConversationId}?before=${oldestConversationMessageId}`);
+    if (currentConversationId !== requestedConversationId) return;
+    data.messages.forEach((message) => addMessage(message.role, message.content, false, message.created_at, insertionPoint, false));
+    conversation.unshift(...data.messages.map(({ role, content }) => ({ role, content })));
+    hasMoreConversationMessages = data.has_more_messages;
+    oldestConversationMessageId = data.next_before_message_id;
+    loadOlderMessagesButton.hidden = !hasMoreConversationMessages;
+    window.requestAnimationFrame(() => {
+      messages.scrollTop = beforeTop + messages.scrollHeight - beforeHeight;
+    });
+  } catch (error) {
+    console.warn("[CHAT] Older conversation messages could not be loaded", error);
+    loadOlderMessagesButton.textContent = "Could not load — try again";
+  } finally {
+    loadingOlderMessages = false;
+    loadOlderMessagesButton.disabled = false;
+    if (hasMoreConversationMessages && loadOlderMessagesButton.textContent === "Loading…") {
+      loadOlderMessagesButton.textContent = "Load older messages";
+    }
+  }
 }
 
 async function startNewConversation() {
@@ -557,7 +612,7 @@ async function sendMessage(rawMessage) {
   const chatTimeout = window.setTimeout(() => {
     requestTimedOut = true;
     chatController.abort();
-  }, 90000);
+  }, 85000);
   const browserRequestStarted = performance.now();
   try {
     const data = await api("/api/chat", {
@@ -641,5 +696,7 @@ if (token) {
     showWelcomeMessage();
     scheduleLiquidEmblems();
   }
-  Promise.all([loadCurrentUser(), loadRecentConversations()]).catch(() => { sessionStorage.removeItem("belupacito_token"); navigateTo("/login"); });
+  Promise.all([loadCurrentUser(), loadRecentConversations()]).catch((error) => {
+    console.warn("[AUTH] Initial account data could not be loaded; keeping the session for retry", error);
+  });
 }

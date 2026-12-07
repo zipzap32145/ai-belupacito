@@ -1,8 +1,11 @@
 import logging
 import sys
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
+import httpx
+from sqlalchemy import inspect, text
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -11,13 +14,13 @@ from fastapi.staticfiles import StaticFiles
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from backend.database import Base, engine
-    from backend.config import AI_API_KEY, AI_MODEL
+    from backend.config import AI_API_KEY, AI_MODEL, AI_REQUEST_TIMEOUT_SECONDS
     from backend.routes.auth_routes import router as auth_router
     from backend.routes.chat_routes import router as chat_router
     from backend.routes.conversation_routes import router as conversation_router
 else:
     from .database import Base, engine
-    from .config import AI_API_KEY, AI_MODEL
+    from .config import AI_API_KEY, AI_MODEL, AI_REQUEST_TIMEOUT_SECONDS
     from .routes.auth_routes import router as auth_router
     from .routes.chat_routes import router as chat_router
     from .routes.conversation_routes import router as conversation_router
@@ -25,7 +28,21 @@ else:
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 Base.metadata.create_all(bind=engine)
-app = FastAPI(title="Belupacito API")
+with engine.begin() as connection:
+    if "users" in inspect(connection).get_table_names():
+        user_columns = {column["name"] for column in inspect(connection).get_columns("users")}
+        if "token_version" not in user_columns:
+            connection.execute(text("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0"))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with httpx.AsyncClient(timeout=AI_REQUEST_TIMEOUT_SECONDS) as ai_client:
+        app.state.ai_client = ai_client
+        yield
+
+
+app = FastAPI(title="Belupacito API", lifespan=lifespan)
 
 
 class ChatTimingMiddleware:
@@ -88,7 +105,7 @@ PUBLIC_ASSETS = frozenset(
         "api-config.js",
         "auth.css",
         "auth.js",
-        "background.png",
+        "background.jpg",
         "butterfly.css",
         "butterfly.js",
         "dust-motes.js",

@@ -15,7 +15,7 @@
   perspective: 1200px;
   transform-style: preserve-3d;
   background-color: #153d2b;
-  background-image: linear-gradient(rgba(7, 24, 17, 0.1), rgba(7, 24, 17, 0.22)), url("background.png");
+  background-image: linear-gradient(rgba(7, 24, 17, 0.1), rgba(7, 24, 17, 0.22)), url("background.jpg");
   background-position: center;
   background-size: cover;
   background-attachment: scroll;

@@ -167,7 +167,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
   min-height: 100vh;
   background:
     linear-gradient(rgba(7, 24, 17, 0.1), rgba(7, 24, 17, 0.22)),
-    url("background.png") center / cover no-repeat;
+    url("background.jpg") center / cover no-repeat;
   display: grid;
   place-items: center;
   align-content: center;
@@ -422,7 +422,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
   overflow: hidden;
   background:
     linear-gradient(rgba(230, 242, 231, 0.24), rgba(231, 243, 233, 0.32)),
-    url("background.png") center / cover fixed;
+    url("background.jpg") center / cover fixed;
 }
 .topbar { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 14px clamp(18px, 4vw, 52px); background: rgba(255,255,255,.9); border-bottom: 1px solid var(--line); }
 .menu-button, .logout-button, .clear-conversation-button, .send-button { border: 0; background: transparent; color: var(--ink); }
@@ -510,6 +510,8 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .messages::-webkit-scrollbar-track { margin-block: 12px; background: transparent; }
 .messages::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 8px; background: rgba(36, 116, 92, 0.32); background-clip: padding-box; }
 .messages::-webkit-scrollbar-thumb:hover { background-color: rgba(36, 116, 92, 0.56); }
+.load-older-messages { display: block; margin: 0 auto 16px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.84); color: var(--mint-deep); font-size: 12px; font-weight: 700; }
+.load-older-messages:disabled { opacity: .65; cursor: wait; }
 .message { display: flex; gap: 12px; max-width: 780px; margin: 0 auto 24px; }
 .message.user { flex-direction: row-reverse; }
 .avatar { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 11px; background: var(--mint); }

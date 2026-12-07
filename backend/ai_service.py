@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import asynccontextmanager
 import logging
 import random
 import time
@@ -6,7 +7,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from .config import AI_API_KEY, AI_API_URL, AI_CONTEXT_MESSAGES, AI_MAX_ATTEMPTS, AI_MODEL, AI_REQUEST_TIMEOUT_SECONDS, AI_SUMMARY_THRESHOLD
+from .config import AI_API_KEY, AI_API_URL, AI_CONTEXT_MESSAGES, AI_MAX_ATTEMPTS, AI_MODEL, AI_REQUEST_TIMEOUT_SECONDS, AI_SUMMARY_THRESHOLD, AI_TOTAL_TIMEOUT_SECONDS
 from .prompts.belupacito_prompt import SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
@@ -17,6 +18,15 @@ class AIServiceError(RuntimeError):
         super().__init__(message)
         self.status_code = status_code
         self.user_message = message
+
+
+@asynccontextmanager
+async def _use_http_client(client: httpx.AsyncClient | None):
+    if client is not None:
+        yield client
+    else:
+        async with httpx.AsyncClient(timeout=AI_REQUEST_TIMEOUT_SECONDS) as temporary_client:
+            yield temporary_client
 
 
 def _chat_completions_url(base_url: str) -> str:
@@ -63,7 +73,7 @@ def _build_context(conversation_history: list[dict], pet_type: str | None) -> li
     return context_messages + history[-AI_CONTEXT_MESSAGES:]
 
 
-async def generate_belupacito_response(message: str, conversation_history: list[dict], request_id: str, pet_type: str | None = None) -> str:
+async def generate_belupacito_response(message: str, conversation_history: list[dict], request_id: str, pet_type: str | None = None, client: httpx.AsyncClient | None = None) -> str:
     service_started = time.perf_counter()
     if not AI_API_KEY:
         raise AIServiceError(503, "Belupacito's AI service is not configured.")
@@ -74,13 +84,21 @@ async def generate_belupacito_response(message: str, conversation_history: list[
     context_chars = sum(len(item["content"]) for item in context)
     logger.info("[CHAT] request_id=%s Gemini request prepared model=%s method=POST operation=chat/completions streaming=false endpoint_host=%s endpoint_path=%s key_configured=%s timeout=%.1fs max_attempts=%s pre_provider_elapsed=%.3fs system_prompt_chars=%s context_messages=%s context_chars=%s", request_id, AI_MODEL, endpoint_parts.hostname or "unknown", endpoint_parts.path, "yes" if AI_API_KEY else "no", AI_REQUEST_TIMEOUT_SECONDS, AI_MAX_ATTEMPTS, time.perf_counter() - service_started, len(SYSTEM_PROMPT), len(context), context_chars)
     logger.info("[CHAT-BACKEND] Calling Gemini...")
-    async with httpx.AsyncClient(timeout=AI_REQUEST_TIMEOUT_SECONDS) as client:
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + AI_TOTAL_TIMEOUT_SECONDS
+    async with _use_http_client(client) as client:
         for attempt in range(1, AI_MAX_ATTEMPTS + 1):
             request_started = time.perf_counter()
             try:
                 logger.info("[CHAT-BACKEND] Gemini attempt %s", attempt)
                 logger.info("[CHAT] request_id=%s Gemini attempt %s/%s starting", request_id, attempt, AI_MAX_ATTEMPTS)
-                response = await client.post(endpoint, headers={"Authorization": f"Bearer {AI_API_KEY}"}, json=payload)
+                remaining_time = deadline - loop.time()
+                if remaining_time <= 0:
+                    raise AIServiceError(504, "Belupacito is taking a little longer than usual. Please try again.")
+                response = await asyncio.wait_for(
+                    client.post(endpoint, headers={"Authorization": f"Bearer {AI_API_KEY}"}, json=payload),
+                    timeout=min(AI_REQUEST_TIMEOUT_SECONDS, remaining_time),
+                )
                 elapsed = time.perf_counter() - request_started
                 if response.status_code == 200:
                     data = response.json()
@@ -100,6 +118,8 @@ async def generate_belupacito_response(message: str, conversation_history: list[
                     raise AIServiceError(429, "Belupacito has reached its AI usage limit for now. Please try again later.")
                 if transient and attempt < AI_MAX_ATTEMPTS:
                     delay = (2 ** (attempt - 1)) + random.uniform(0.2, 0.8)
+                    if loop.time() + delay >= deadline:
+                        raise AIServiceError(504, "Belupacito is taking a little longer than usual. Please try again.")
                     logger.info("[CHAT] request_id=%s Gemini retrying attempt=%s delay=%.3fs", request_id, attempt + 1, delay)
                     await asyncio.sleep(delay)
                     continue
@@ -112,7 +132,7 @@ async def generate_belupacito_response(message: str, conversation_history: list[
                 if response.status_code == 429:
                     raise AIServiceError(429, "Belupacito is temporarily busy. Please try again shortly.")
                 raise AIServiceError(503, "Belupacito is having trouble right now. Please try again.")
-            except httpx.TimeoutException as error:
+            except (httpx.TimeoutException, asyncio.TimeoutError) as error:
                 elapsed = time.perf_counter() - request_started
                 logger.error("[CHAT-BACKEND] Gemini FAILED")
                 logger.error("[CHAT-BACKEND] Exception type: %s", type(error).__name__)
@@ -121,6 +141,8 @@ async def generate_belupacito_response(message: str, conversation_history: list[
                 logger.warning("[CHAT] request_id=%s Gemini request timed out attempt=%s/%s elapsed=%.3fs exception=%s", request_id, attempt, AI_MAX_ATTEMPTS, elapsed, type(error).__name__)
                 if attempt < AI_MAX_ATTEMPTS:
                     delay = 2 ** (attempt - 1)
+                    if loop.time() + delay >= deadline:
+                        raise AIServiceError(504, "Belupacito is taking a little longer than usual. Please try again.") from error
                     logger.info("[CHAT] request_id=%s Gemini retrying attempt=%s delay=%.3fs", request_id, attempt + 1, delay)
                     await asyncio.sleep(delay)
                     continue

@@ -30,6 +30,7 @@ AI_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 AI_MODEL=gemini-3.6-flash
 SECRET_KEY=replace_with_a_long_random_secret
 DATABASE_URL=sqlite:///./belupacito.db
+AI_TOTAL_TIMEOUT_SECONDS=75
 ```
 
 The AI key stays on the server and is never sent to the browser or stored in the JWT. `.env`, the virtual environment, and the SQLite database are ignored by Git.
@@ -37,7 +38,15 @@ The AI key stays on the server and is never sent to the browser or stored in the
 ## Local development
 
 ```powershell
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+For backend Python auto-reload during development, add `--reload --reload-dir backend`. Frontend HTML, CSS, and JavaScript changes are served from disk and only need a browser refresh. The included `start-server.bat` runs without the Windows reload worker for more reliable local use. To opt into backend reload from that launcher, set `$env:UVICORN_RELOAD = "1"` in PowerShell before starting it.
+
+In Windows CMD, open the project folder and start the server with:
+
+```cmd
+.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open `http://127.0.0.1:8000`. Do not open the HTML with `file://`; FastAPI serves the page routes, static assets, and API from the same origin. The frontend uses relative `/api/...` requests, so no frontend API URL needs to be set for local development or a same-origin deployment.
@@ -82,7 +91,7 @@ Successful login stores the token for the browser session and opens `/welcome`; 
 - `POST /api/chat`
 - `POST /api/conversations`
 - `GET /api/conversations`
-- `GET /api/conversations/{conversation_id}`
+- `GET /api/conversations/{conversation_id}` — returns the latest 50 messages; use `?before=<message_id>` to load older messages.
 - `DELETE /api/conversations/{conversation_id}`
 
 Protected routes require `Authorization: Bearer <token>`. Conversation queries always include the authenticated user ID, preventing one user from reading another user's data.
@@ -102,5 +111,5 @@ The system prompt directs Belupacito to use possible-cause language rather than 
 - **Missing API key:** The server logs the configuration failure and chat returns a safe connection message. Add `AI_API_KEY` to `.env` and restart Uvicorn.
 - **Invalid AI credentials or provider outage:** Check `AI_API_URL`, `AI_MODEL`, account limits, and provider status. Technical details remain in server logs.
 - **401 after being idle:** Log in again; the JWT expires according to `ACCESS_TOKEN_EXPIRE_MINUTES`.
-- **Port already in use:** Run `python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8001` and open `http://127.0.0.1:8001`.
+- **Port already in use:** Run `python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001` and open `http://127.0.0.1:8001`.
 - **Database reset during local development:** Stop the server, remove `belupacito.db`, and start it again. This deletes local accounts and conversations.

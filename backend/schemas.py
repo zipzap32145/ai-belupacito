@@ -9,10 +9,24 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
+    @field_validator("password")
+    @classmethod
+    def bcrypt_password_size(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be no more than 72 UTF-8 bytes.")
+        return value
+
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def bcrypt_password_size(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be no more than 72 UTF-8 bytes.")
+        return value
 
 
 class UserResponse(BaseModel):
@@ -47,7 +61,9 @@ class MessageResponse(BaseModel):
 
 
 class ConversationResponse(ConversationSummary):
-    messages: list[MessageResponse] = []
+    messages: list[MessageResponse] = Field(default_factory=list)
+    has_more_messages: bool = False
+    next_before_message_id: int | None = None
 
 
 class ChatRequest(BaseModel):

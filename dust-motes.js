@@ -335,7 +335,7 @@
       sparkleContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
-    const desiredCount = Math.max(20, Math.min(36, Math.round(width * height / 30000)));
+    const desiredCount = Math.max(12, Math.min(24, Math.round(width * height / 42000)));
     while (motes.length < desiredCount) {
       motes.push({
         x: Math.random(),
@@ -350,7 +350,7 @@
       });
     }
     motes.length = desiredCount;
-    const lightCount = Math.max(2, Math.min(4, Math.round(width / 520)));
+    const lightCount = Math.max(1, Math.min(3, Math.round(width / 700)));
     while (glowLights.length < lightCount) {
       glowLights.push({
         x: Math.random(),

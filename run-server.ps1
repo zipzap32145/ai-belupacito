@@ -6,4 +6,8 @@ $hostAddress = if ([string]::IsNullOrWhiteSpace($env:HOST)) { "127.0.0.1" } else
 $port = if ([string]::IsNullOrWhiteSpace($env:PORT)) { 8000 } else { [int]$env:PORT }
 
 Set-Location $projectRoot
-& $pythonPath -m uvicorn backend.main:app --reload --host $hostAddress --port $port
+$serverArguments = @("-m", "uvicorn", "backend.main:app", "--host", $hostAddress, "--port", "$port")
+if ($env:UVICORN_RELOAD -eq "1") {
+    $serverArguments += @("--reload", "--reload-dir", (Join-Path $projectRoot "backend"))
+}
+& $pythonPath @serverArguments

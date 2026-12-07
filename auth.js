@@ -46,6 +46,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const authPage = document.querySelector(".auth-page");
   if (authPage && form.id === "loginForm") {
+    const reducedMotionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    let authPageInView = !("IntersectionObserver" in window);
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -57,7 +59,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const animateBackground = (timestamp) => {
       backgroundFrame = null;
-      if (lastRenderTimestamp && timestamp - lastRenderTimestamp < 1000 / 30) {
+      if (document.hidden || !authPageInView || reducedMotionPreference.matches) {
+        previousTimestamp = 0;
+        lastRenderTimestamp = 0;
+        return;
+      }
+      if (lastRenderTimestamp && timestamp - lastRenderTimestamp < 1000 / 24) {
         backgroundFrame = window.requestAnimationFrame(animateBackground);
         return;
       }
@@ -90,13 +97,39 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const scheduleBackground = () => {
-      if (backgroundFrame === null && !document.hidden) {
+      if (backgroundFrame === null && !document.hidden && authPageInView && !reducedMotionPreference.matches) {
         backgroundFrame = window.requestAnimationFrame(animateBackground);
       }
     };
 
+    if ("IntersectionObserver" in window) {
+      const authPageObserver = new IntersectionObserver(([entry]) => {
+        authPageInView = entry.isIntersecting;
+        if (!authPageInView) {
+          if (backgroundFrame !== null) window.cancelAnimationFrame(backgroundFrame);
+          backgroundFrame = null;
+          previousTimestamp = 0;
+          lastRenderTimestamp = 0;
+        } else {
+          scheduleBackground();
+        }
+      }, { threshold: 0 });
+      authPageObserver.observe(authPage);
+    }
+
     const handleVisibilityChange = () => {
       if (document.hidden) {
+        if (backgroundFrame !== null) window.cancelAnimationFrame(backgroundFrame);
+        backgroundFrame = null;
+        previousTimestamp = 0;
+        lastRenderTimestamp = 0;
+        return;
+      }
+      scheduleBackground();
+    };
+
+    const handleMotionPreferenceChange = () => {
+      if (reducedMotionPreference.matches) {
         if (backgroundFrame !== null) window.cancelAnimationFrame(backgroundFrame);
         backgroundFrame = null;
         previousTimestamp = 0;
@@ -122,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    reducedMotionPreference.addEventListener("change", handleMotionPreferenceChange);
     scheduleBackground();
   }
 

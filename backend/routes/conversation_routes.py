@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
 from ..auth import get_current_user
 from ..database import get_db
-from ..models import Conversation, User
+from ..models import Conversation, Message, User
 from ..schemas import ConversationResponse, ConversationSummary
 
 router = APIRouter(prefix="/api/conversations", tags=["conversations"])
@@ -25,20 +25,31 @@ def list_conversations(user: User = Depends(get_current_user), db: Session = Dep
 
 
 @router.get("/{conversation_id}", response_model=ConversationResponse)
-def get_conversation(conversation_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    conversation = db.scalar(select(Conversation).options(selectinload(Conversation.messages)).where(Conversation.id == conversation_id, Conversation.user_id == user.id))
+def get_conversation(conversation_id: int, before: int | None = Query(default=None, gt=0), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    conversation = db.scalar(select(Conversation).where(Conversation.id == conversation_id, Conversation.user_id == user.id))
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found.")
-    return conversation
+    messages_query = select(Message).where(Message.conversation_id == conversation_id)
+    if before is not None:
+        messages_query = messages_query.where(Message.id < before)
+    page = db.scalars(messages_query.order_by(Message.id.desc()).limit(51)).all()
+    has_more_messages = len(page) > 50
+    messages = list(reversed(page[:50]))
+    return {
+        "id": conversation.id,
+        "title": conversation.title,
+        "created_at": conversation.created_at,
+        "updated_at": conversation.updated_at,
+        "messages": messages,
+        "has_more_messages": has_more_messages,
+        "next_before_message_id": messages[0].id if has_more_messages and messages else None,
+    }
 
 
 @router.delete("/{conversation_id}")
 def delete_conversation(conversation_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     conversation = db.scalar(select(Conversation).where(Conversation.id == conversation_id, Conversation.user_id == user.id))
     if not conversation:
-        exists = db.scalar(select(Conversation.id).where(Conversation.id == conversation_id))
-        if exists:
-            raise HTTPException(status_code=403, detail="You cannot delete this conversation.")
         raise HTTPException(status_code=404, detail="Conversation not found.")
     db.delete(conversation)
     db.commit()

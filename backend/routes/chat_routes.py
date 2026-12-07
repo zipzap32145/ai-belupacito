@@ -6,7 +6,8 @@ from urllib.parse import urlsplit, urlunsplit
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from ..ai_service import AIServiceError, generate_belupacito_response
 from ..auth import get_current_user
@@ -43,22 +44,35 @@ async def chat(payload: ChatRequest, request: Request, user: User = Depends(get_
     if not message_text or len(message_text) > MAX_MESSAGE_LENGTH:
         raise HTTPException(status_code=400, detail="Please enter a message up to 2,000 characters.")
     database_started = time.perf_counter()
-    if payload.conversation_id:
-        conversation = db.scalar(select(Conversation).options(selectinload(Conversation.messages)).where(Conversation.id == payload.conversation_id, Conversation.user_id == user.id))
-        if not conversation:
-            raise HTTPException(status_code=404, detail="Conversation not found.")
-    else:
-        conversation = Conversation(user_id=user.id, title=_conversation_title(message_text, payload.pet_type))
-        db.add(conversation)
-        db.flush()
-    history = [{"role": item.role, "content": item.content} for item in conversation.messages[-12:]]
+
+    def load_conversation_context():
+        if payload.conversation_id:
+            conversation = db.scalar(select(Conversation).where(Conversation.id == payload.conversation_id, Conversation.user_id == user.id))
+            if not conversation:
+                raise HTTPException(status_code=404, detail="Conversation not found.")
+            history_messages = db.scalars(
+                select(Message)
+                .where(Message.conversation_id == conversation.id)
+                .order_by(Message.created_at.desc(), Message.id.desc())
+                .limit(12)
+            ).all()
+            history = [{"role": item.role, "content": item.content} for item in reversed(history_messages)]
+        else:
+            conversation = Conversation(user_id=user.id, title=_conversation_title(message_text, payload.pet_type))
+            db.add(conversation)
+            history = []
+        if payload.conversation_id:
+            db.rollback()
+        return conversation, history
+
+    conversation, history = await run_in_threadpool(load_conversation_context)
     history_chars = sum(len(item["content"]) for item in history)
     logger.info("[CHAT] request_id=%s Database load complete elapsed=%.3fs history_messages=%s history_chars=%s", request_id, time.perf_counter() - database_started, len(history), history_chars)
     ai_started = time.perf_counter()
     try:
-        reply = await generate_belupacito_response(message_text, history, request_id, payload.pet_type)
+        reply = await generate_belupacito_response(message_text, history, request_id, payload.pet_type, request.app.state.ai_client)
     except AIServiceError as error:
-        db.rollback()
+        await run_in_threadpool(db.rollback)
         logger.error("[CHAT-BACKEND] Gemini FAILED")
         logger.error("[CHAT-BACKEND] Exception type: %s", type(error).__name__)
         logger.error("[CHAT-BACKEND] HTTP status: %s", error.status_code)
@@ -69,17 +83,24 @@ async def chat(payload: ChatRequest, request: Request, user: User = Depends(get_
     logger.info("[CHAT-BACKEND] Gemini succeeded")
     logger.info("[CHAT-BACKEND] Gemini elapsed: %.3f seconds", time.perf_counter() - ai_started)
     logger.info("[CHAT] request_id=%s AI service complete elapsed=%.3fs", request_id, time.perf_counter() - ai_started)
-    conversation.messages.append(Message(role="user", content=message_text))
-    conversation.messages.append(Message(role="assistant", content=reply))
-    if conversation.title == "New conversation":
-        conversation.title = _conversation_title(message_text, payload.pet_type)
-    conversation.updated_at = utc_now()
     save_started = time.perf_counter()
-    try:
+
+    def persist_reply():
+        db.add(conversation)
+        db.flush()
+        db.add(Message(conversation_id=conversation.id, role="user", content=message_text))
+        db.add(Message(conversation_id=conversation.id, role="assistant", content=reply))
+        if conversation.title == "New conversation":
+            conversation.title = _conversation_title(message_text, payload.pet_type)
+        conversation.updated_at = utc_now()
         db.commit()
+        return conversation.id
+
+    try:
+        conversation_id = await run_in_threadpool(persist_reply)
     except SQLAlchemyError as error:
-        db.rollback()
+        await run_in_threadpool(db.rollback)
         logger.exception("[CHAT] request_id=%s Response received but database save failed total_elapsed=%.3fs", request_id, time.perf_counter() - request_started)
         raise HTTPException(status_code=500, detail="Belupacito received a response but could not save this conversation.") from error
     logger.info("[CHAT] request_id=%s Database save complete elapsed=%.3fs endpoint_total=%.3fs", request_id, time.perf_counter() - save_started, time.perf_counter() - request_started)
-    return ChatResponse(reply=reply, conversation_id=conversation.id)
+    return ChatResponse(reply=reply, conversation_id=conversation_id)
