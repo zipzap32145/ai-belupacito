@@ -61,7 +61,7 @@ foreach ($path in @("/login", "/welcome", "/chat", "/register")) {
 }
 ```
 
-For a separate server window, double-click `start-server.bat` from the project folder. It uses `PORT` if set, otherwise port `8000`.
+For a separate server window, double-click `start-server.bat` from the project folder. It waits for `/api/health` before opening the welcome page, and reports if the server does not start. It uses `PORT` if set, otherwise port `8000`.
 
 For automatic startup whenever you sign in to Windows, run this once in PowerShell from the project folder:
 
