@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableDelayedExpansion
 
 cd /d "%~dp0"
 if not defined PORT set "PORT=8000"
@@ -13,7 +13,15 @@ for /L %%i in (1,1,30) do (
     curl.exe --silent --fail --max-time 2 "%APP_URL%/api/health" >nul 2>&1
     if not errorlevel 1 (
         echo Belupacito is ready. Opening %APP_URL%/welcome
-        start "" "%APP_URL%/welcome"
+        set "CHROME_PATH="
+        if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "CHROME_PATH=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
+        if not defined CHROME_PATH if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME_PATH=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
+        if not defined CHROME_PATH if exist "%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe" set "CHROME_PATH=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
+        if defined CHROME_PATH (
+            start "" "!CHROME_PATH!" "%APP_URL%/welcome"
+        ) else (
+            start "" "%APP_URL%/welcome"
+        )
         echo Keep the server window open while using the app.
         endlocal
         exit /b 0
