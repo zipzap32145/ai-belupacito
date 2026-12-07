@@ -48,7 +48,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         db.add(user)
         db.commit()
         db.refresh(user)
-        return TokenResponse(message="Account created successfully.", access_token=create_access_token(user.id, user.token_version), user=user)
+        user_response = UserResponse.model_validate(user)
+        return TokenResponse(message="Account created successfully.", access_token=create_access_token(user.id, user.token_version), user=user_response)
     except IntegrityError as error:
         db.rollback()
         logger.exception("Registration failed due to a database constraint")
@@ -72,7 +73,8 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         return JSONResponse(status_code=401, content={"success": False, "message": "Invalid email or password."})
     with _LOGIN_FAILURES_LOCK:
         _LOGIN_FAILURES.pop(rate_limit_key, None)
-    return TokenResponse(message="Login successful.", access_token=create_access_token(user.id, user.token_version), user=user)
+    user_response = UserResponse.model_validate(user)
+    return TokenResponse(message="Login successful.", access_token=create_access_token(user.id, user.token_version), user=user_response)
 
 
 @router.get("/me", response_model=UserResponse)
